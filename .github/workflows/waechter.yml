@@ -1,0 +1,63 @@
+name: WTrek-Waechter
+# Dauerlauf: alle 10 Minuten pruefen. Ein Lauf dauert knapp 6 Stunden (Grenze bei GitHub);
+# der stuendliche Zeitplan stellt den naechsten in die Warteschlange, damit keine Luecke entsteht.
+# Nach dem 03.03.2027 beendet sich das Skript sofort.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Testnachricht (Push und Issue) senden statt Dauerlauf"
+        type: boolean
+        default: false
+      voll:
+        description: "Vertice immer abfragen, auch ohne Las-Torres-Kombination"
+        type: boolean
+        default: false
+      minuten:
+        description: "Laufzeit des Dauerlaufs in Minuten"
+        default: "345"
+      vertice:
+        description: "aus = Vertice nicht abfragen (gilt dann als unbekannt); leer = Repository-Variable WTREK_VERTICE"
+        default: ""
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: waechter
+  cancel-in-progress: false
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      NTFY_KANAL: ${{ secrets.NTFY_KANAL }}
+      GH_TOKEN: ${{ github.token }}
+      WTREK_VERTICE: ${{ inputs.vertice || vars.WTREK_VERTICE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Abhaengigkeiten
+        run: pip install -r requirements.txt
+      - name: Letzten Stand holen
+        uses: actions/cache/restore@v4
+        with:
+          path: zustand.json
+          key: zustand-${{ github.run_id }}
+          restore-keys: zustand-
+      - name: Pruefen
+        run: |
+          if [ "${{ inputs.test }}" = "true" ]; then
+            python waechter.py --test
+          else
+            xvfb-run -a python waechter.py --schleife "${{ inputs.minuten || '345' }}" ${{ inputs.voll && '--voll' || '' }}
+          fi
+      - name: Stand sichern
+        if: always() && !inputs.test
+        uses: actions/cache/save@v4
+        with:
+          path: zustand.json
+          key: zustand-${{ github.run_id }}

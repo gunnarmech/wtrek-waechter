@@ -1,0 +1,24 @@
+{
+  "personen": 4,
+  "naechte": ["2027-03-02", "2027-03-03", "2027-03-04"],
+  "mail_an": "gunnarmech@gmail.com",
+  "ntfy_kanal_datei": "lokal.json",
+  "fehler_warnung_ab": 6,
+  "vertice_nur_wenn_noetig": true,
+  "plaetze": {
+    "paine_grande": {"name": "Paine Grande", "zone": "West", "quelle": "vertice", "hotel_id": "7075"},
+    "grey":         {"name": "Grey", "zone": "West", "quelle": "vertice", "hotel_id": "7076"},
+    "frances":      {"name": "Frances", "zone": "Mitte", "quelle": "lastorres", "sektor": "SECTOR_FRANCES"},
+    "cuernos":      {"name": "Los Cuernos", "zone": "Mitte", "quelle": "lastorres", "sektor": "SECTOR_CUERNOS"},
+    "central":      {"name": "Central", "zone": "Ost", "quelle": "lastorres", "sektor": "SECTOR_CENTRAL_Y_NORTE"},
+    "chileno":      {"name": "Chileno", "zone": "Ost", "quelle": "lastorres", "sektor": "SECTOR_CHILENO"}
+  },
+  "richtungen": {
+    "West nach Ost": ["West", "Mitte", "Ost"],
+    "Ost nach West": ["Ost", "Mitte", "West"]
+  },
+  "links": {
+    "lastorres": "https://book.lastorres.com/Booking/Night/?f_inicio=2027-03-02&f_fin=2027-03-05&idioma=en",
+    "vertice": "https://booking.vertice.travel/booking"
+  }
+}
