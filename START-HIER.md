@@ -22,11 +22,20 @@ taucht später neu auf, kommt sie wieder.
 - Klappt Vertice nicht, gilt die Nacht als "unbekannt". Die Meldung sagt dann
   "Vertice-Nacht selbst prüfen".
 
-## Stoppen und Bedienen
-- Anhalten: `Disable-ScheduledTask -TaskName WTrek-Waechter`
-- Wieder an: `Enable-ScheduledTask -TaskName WTrek-Waechter`
-- Entfernen: `Unregister-ScheduledTask -TaskName WTrek-Waechter -Confirm:$false`
-- Läuft nur, solange der PC an ist. Die Aufgabe endet am 03.03.2027.
+## Betrieb (seit 01.12.2026 in der Cloud)
+- Läuft auf GitHub Actions im öffentlichen Repo gunnarmech/wtrek-waechter, auch wenn der PC aus ist.
+  Ein Lauf prüft 345 Minuten lang alle 10 Minuten; der stündliche Zeitplan stellt den nächsten
+  Lauf in die Warteschlange. Vertice klappt dort per xvfb und Chrome (am 01.12. geprüft).
+- ntfy-Kanal als Secret NTFY_KANAL. Mail: ein Issue im Repo, GitHub mailt es an gunnarmech@gmail.com.
+- Zustand (schon gemeldete Kombinationen) liegt im Actions-Cache und wird von Lauf zu Lauf
+  übernommen (am 01.12. geprüft).
+- Gegen die 60-Tage-Abschaltung von Zeitplänen aktiviert jeder geplante Lauf den Workflow neu.
+- Bedienen: `gh run list -R gunnarmech/wtrek-waechter`, Test `gh workflow run waechter.yml -f test=true`,
+  Anhalten `gh workflow disable waechter.yml -R gunnarmech/wtrek-waechter`.
+- Die lokale Windows-Aufgabe "WTrek-Waechter" ist seit 01.12.2026 deaktiviert (nicht gelöscht),
+  damit nichts doppelt kommt. Wieder an: `Enable-ScheduledTask -TaskName WTrek-Waechter`.
+
+## Lokal bedienen
 - Aktuelle Werte ansehen, ohne zu senden: `python waechter.py --status --voll`
 - Testnachricht (Betreff beginnt mit TEST): `python waechter.py --test`
 - Logik testen: `python test_logik.py`

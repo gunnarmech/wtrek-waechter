@@ -24,6 +24,7 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: write
 concurrency:
   group: waechter
   cancel-in-progress: false
@@ -48,6 +49,11 @@ jobs:
           path: zustand.json
           key: zustand-${{ github.run_id }}
           restore-keys: zustand-
+      - name: Zeitplan wachhalten
+        # GitHub schaltet Zeitplaene nach 60 Tagen ohne Repo-Aktivitaet ab; das waere vor dem 03.03.
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/waechter.yml/enable
       - name: Pruefen
         run: |
           if [ "${{ inputs.test }}" = "true" ]; then
